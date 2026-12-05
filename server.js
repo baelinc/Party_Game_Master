@@ -1,4 +1,14 @@
 'use strict';
+function fatal(e) {
+  const msg = (e && e.stack) || String(e);
+  console.error('\n*** Party Game Master hit an error ***\n' + msg + '\n');
+  try { require('fs').writeFileSync(require('path').join(process.cwd(), 'party-error.log'), new Date().toISOString() + '\n' + msg + '\n'); } catch (x) {}
+  console.error('Press Enter to close this window...');
+  try { process.stdin.resume(); process.stdin.once('data', () => process.exit(1)); } catch (x) { setTimeout(() => process.exit(1), 600000); }
+}
+process.on('uncaughtException', fatal);
+process.on('unhandledRejection', fatal);
+
 /*
  * Party Game Master - server
  * Serves the host/big-screen UI and the phone (player) UI, and relays realtime game state
@@ -261,7 +271,7 @@ setInterval(() => { // heartbeat: drop dead sockets (phones that went to sleep)
 function listen(port, fallback) {
   server.once('error', err => {
     if ((err.code === 'EACCES' || err.code === 'EADDRINUSE') && fallback) { console.log(`  (port ${port} unavailable, using ${fallback})`); listen(fallback); }
-    else { console.error('Cannot start server:', err.message); process.exit(1); }
+    else fatal(new Error('Cannot start server: ' + err.message));
   });
   server.listen(port, '0.0.0.0', () => {
     room.port = server.address().port;
