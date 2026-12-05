@@ -25,7 +25,7 @@ Pick a decade preset (1950s-2020s or mixed). The call list shows song title and 
 
 ## Other notes
 - Session is saved to `party-session.json` and restored if under 12 hours old. Start with `--fresh` to ignore it. `--no-open` skips opening the browser.
-- Port 80, falling back to 3000 (or set `PORT`).
+- Uses port 80, or 3000 if 80 is taken by another program (or set `PORT`). Players just scan the QR code, so the port does not matter.
 - The exe has no embedded icon; use `build/icon.ico` for a desktop shortcut.
 - If the window closes instantly, use `Start Party Game Master (shows errors).bat`; errors are also saved to `party-error.log`.
 - Build from source: `npm install && npm run build`.

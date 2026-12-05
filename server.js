@@ -181,6 +181,7 @@ const server = http.createServer((req, res) => {
 
 // ---------------------------------------------------------------- websocket
 const wss = new WebSocketServer({ server, maxPayload: 1024 * 1024, perMessageDeflate: false });
+wss.on("error", () => {}); // server errors (e.g. port in use) are handled in listen()
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 
 function cleanName(s) {
