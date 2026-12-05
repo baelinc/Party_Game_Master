@@ -54,7 +54,9 @@ function create(room, opts, saved) {
   function schedule() {
     clearTimeout(timer); timer = null;
     if (!s.auto || s.status !== 'running') return;
-    timer = setTimeout(() => { if (!drawNext()) s.auto = false; schedule(); room.touch(); }, Math.max(2, s.cfg.speed) * 1000);
+    const gap = Math.max(2, s.cfg.speed) * 1000, song = s.variant === 'music' && s.cfg.play && Object.keys(s.music || {}).length;
+    // music with audio: wait for the clip to finish, then the gap (host page reports 'songDone'; this is the fallback)
+    timer = setTimeout(() => { if (!drawNext()) s.auto = false; schedule(); room.touch(); }, song ? (s.cfg.clip > 0 ? s.cfg.clip * 1000 + 1500 : 240000) + gap : gap);
   }
   function drawNext() {
     const rest = pool().filter(v => !cs.has(v));
@@ -157,6 +159,8 @@ function create(room, opts, saved) {
         } break;
         case 'undo': if (s.called.length) { s.called.pop(); rebuild(); s.verify = null; s.revealed = true; } break;
         case 'auto': s.auto = !!d.on; schedule(); break;
+        case 'songDone': if (s.auto && s.status === 'running' && s.variant === 'music' && d.n === s.called.length) {
+          clearTimeout(timer); timer = setTimeout(() => { if (!drawNext()) s.auto = false; schedule(); room.touch(); }, Math.max(2, s.cfg.speed) * 1000); } break;
         case 'verify': { const n = parseInt(d.n, 10); s.verify = describe(n); s.celebrate = null; s.claims = s.claims.filter(c => c.n !== n); break; }
         case 'closeVerify': s.verify = null; break;
         case 'dismissClaim': s.claims = s.claims.filter(c => c.n !== +d.n); break;

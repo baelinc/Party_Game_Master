@@ -105,8 +105,10 @@
       let t = st.cfg.start || 0;
       if (st.cfg.randStart && isFinite(a.duration)) { const clip = st.cfg.clip > 0 ? st.cfg.clip : 30, lo = Math.min(10, a.duration * 0.1), hi = a.duration - clip - 5; if (hi > lo) { const k = item + '|' + clip; t = playSongRs[k] = playSongRs[k] !== undefined ? playSongRs[k] : lo + Math.random() * (hi - lo); } else t = 0; }
       a.currentTime = t; } catch (e) {} });
-    a.play().catch(() => Party.toast && 0);
-    if (st.cfg.clip > 0) clipT = setTimeout(() => { try { a.pause(); } catch (e) {} }, st.cfg.clip * 1000 + 400);
+    const n = st.called.length, done = () => { if (audio === a) Party.send({ t: 'g', a: 'songDone', d: { n } }); };
+    a.addEventListener('ended', done);
+    a.play().catch(() => Party.toast && Party.toast('Click anywhere on this page once so the browser allows songs to play automatically'));
+    if (st.cfg.clip > 0) clipT = setTimeout(() => { try { a.pause(); } catch (e) {} done(); }, st.cfg.clip * 1000);
   }
   Party.fns.bingoReplay = () => { const st = window.H.st; if (st && st.called.length) playSong(st, st.called[st.called.length - 1]); };
   Party.fns.bingoStop = () => stopAudio();
@@ -175,7 +177,7 @@
     return `<button class="btn pri big" style="width:100%" data-g="call">🎲 Call next <span class="mut" style="font-size:.7em">(Space)</span></button>
       <div class="row" style="margin:.5rem 0"><span class="pill">Round ${st.round}</span><span class="pill">${st.called.length} called / ${st.remaining} left</span><span class="pill">${st.cardCount} cards</span>${last !== undefined ? `<span class="pill" style="background:#ffcf3333">Last: ${esc(ballText(st.variant, last))}</span>` : ''}</div>
       <div class="row"><button class="btn sm ${st.auto ? 'on' : ''}" data-g="auto" data-d='{"on":${!st.auto}}'>${st.auto ? '⏸ Auto-call ON' : '⏵ Auto-call'}</button>
-        <input type="number" name="speed" min="2" max="60" value="${st.cfg.speed}" style="width:4.5rem" data-gchange="cfg" title="seconds between calls"> <span class="mut">sec</span>
+        <input type="number" name="speed" min="2" max="60" value="${st.cfg.speed}" style="width:4.5rem" data-gchange="cfg" title="seconds between calls"> <span class="mut">${st.variant === 'music' && st.cfg.play ? 'sec pause after each song stops' : 'sec between calls'}</span>
         <button class="btn sm" data-g="undo">↶ Undo</button></div>
       ${st.variant === 'music' ? `<div class="row" style="margin:.5rem 0"><button class="btn sm" data-fn="bingoReplay">🔁 Replay clip</button><button class="btn sm" data-fn="bingoStop">⏹ Stop</button>${st.cfg.hideTitle ? `<button class="btn sm ${st.revealed ? '' : 'pri'}" data-g="reveal" ${st.revealed ? 'disabled' : ''}>👁 Reveal title</button>` : ''}</div>${st.called.length ? `<div class="sect"><h4>Now playing — play it from your music app</h4><b>${esc(st.called[st.called.length - 1])}</b><div class="row" style="margin-top:.4rem"><a class="btn sm ok" style="text-decoration:none" target="_blank" rel="noopener" href="spotify:search:${encodeURIComponent(st.called[st.called.length - 1])}">🎧 Spotify app</a><a class="btn sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://open.spotify.com/search/${encodeURIComponent(st.called[st.called.length - 1])}">Spotify web</a><a class="btn sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(st.called[st.called.length - 1])}">YouTube</a></div></div>` : ''}` : ''}
       <div class="row" style="margin:.5rem 0">${pick}</div>
