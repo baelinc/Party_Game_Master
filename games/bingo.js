@@ -12,7 +12,7 @@ const musicDirs = () => [path.join(process.cwd(), 'music'), path.join(__dirname,
 function newState() {
   return {
     variant: '75', status: 'setup', round: 1,
-    cfg: { cardsPer: 1, autoDaub: true, speed: 8, freeCenter: true, lateCards: true, items: [], hideTitle: false, clip: 30, start: 0, play: true },
+    cfg: { cardsPer: 1, autoDaub: true, speed: 8, freeCenter: true, lateCards: true, items: [], hideTitle: false, clip: 45, start: 0, randStart: true, play: true },
     revealed: false, music: {},
     active: ['line'], custom: [], called: [], cards: {}, byOwner: {}, nextCard: 1,
     claims: [], falseClaims: 0, winners: [], verify: null, celebrate: null, auto: false,
@@ -121,7 +121,7 @@ function create(room, opts, saved) {
     onHost(a, d) {
       switch (a) {
         case 'cfg': if (s.status === 'setup' || ['autoDaub', 'speed', 'lateCards'].some(k => k in d)) {
-          for (const k of ['cardsPer', 'autoDaub', 'speed', 'freeCenter', 'lateCards', 'hideTitle', 'play', 'clip', 'start']) if (k in d) s.cfg[k] = k === 'cardsPer' ? Math.max(1, Math.min(10, +d[k] || 1)) : k === 'speed' ? Math.max(2, Math.min(60, +d[k] || 8)) : k === 'clip' ? Math.max(0, Math.min(600, +d[k] || 0)) : k === 'start' ? Math.max(0, Math.min(600, +d[k] || 0)) : !!d[k];
+          for (const k of ['cardsPer', 'autoDaub', 'speed', 'freeCenter', 'lateCards', 'hideTitle', 'play', 'randStart', 'clip', 'start']) if (k in d) s.cfg[k] = k === 'cardsPer' ? Math.max(1, Math.min(10, +d[k] || 1)) : k === 'speed' ? Math.max(2, Math.min(60, +d[k] || 8)) : k === 'clip' ? Math.max(0, Math.min(600, +d[k] || 0)) : k === 'start' ? Math.max(0, Math.min(600, +d[k] || 0)) : !!d[k];
           if (Array.isArray(d.items)) s.cfg.items = [...new Set(d.items.map(x => String(x).trim().slice(0, 40)).filter(Boolean))];
           if ('speed' in d) schedule();
         } break;

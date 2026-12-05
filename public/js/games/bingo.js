@@ -95,12 +95,16 @@
     return `<div style="display:flex;gap:3vmin;flex:1;min-height:0;position:relative;${st.claims.length ? 'padding-top:5vmin' : ''}">${left}${right}</div>${claim}${wbar}${ov}`;
   }
   let audio = null, clipT = null;
+  const playSongRs = {};
   function stopAudio() { clearTimeout(clipT); if (audio) { try { audio.pause(); } catch (e) {} audio = null; } }
   function playSong(st, item) {
     stopAudio(); if (location.pathname.startsWith('/display') || !st.cfg.play) return;
     const fn = st.music && st.music[item]; if (!fn) return;
     audio = new Audio('/music/' + encodeURIComponent(fn)); const a = audio;
-    a.addEventListener('loadedmetadata', () => { try { a.currentTime = st.cfg.start || 0; } catch (e) {} });
+    a.addEventListener('loadedmetadata', () => { try {
+      let t = st.cfg.start || 0;
+      if (st.cfg.randStart && isFinite(a.duration)) { const clip = st.cfg.clip > 0 ? st.cfg.clip : 30, lo = Math.min(10, a.duration * 0.1), hi = a.duration - clip - 5; if (hi > lo) { const k = item + '|' + clip; t = playSongRs[k] = playSongRs[k] !== undefined ? playSongRs[k] : lo + Math.random() * (hi - lo); } else t = 0; }
+      a.currentTime = t; } catch (e) {} });
     a.play().catch(() => Party.toast && 0);
     if (st.cfg.clip > 0) clipT = setTimeout(() => { try { a.pause(); } catch (e) {} }, st.cfg.clip * 1000 + 400);
   }
@@ -153,7 +157,7 @@
         ${v === 'music' ? `<div class="sect" style="margin-top:.5rem"><h4>🎵 Music bingo</h4><div class="mut" style="font-size:.78rem;margin-bottom:.4rem">Pick a decade, then play the songs from your own Spotify (the Now Playing box gives a one-click link). Or put your own MP3/M4A files in the <b>music</b> folder next to the program (name them "Artist - Song.mp3"), then load them. Or type a song list below and play the songs yourself from any music app.</div><div class="mut" style="font-size:.78rem">Curated decade lists (edit below as you like):</div><div class="row" style="margin:.3rem 0">${(st.musicLists || []).map(k => `<button class="btn sm" data-g="musicPreset" data-d="${esc(JSON.stringify({ k }))}">${esc(k)}</button>`).join('')}</div><button class="btn sm ok" data-g="loadMusic">📂 Or load my MP3s from the music folder</button>
           <label class="chk" style="margin-top:.5rem"><input type="checkbox" name="play" ${st.cfg.play ? 'checked' : ''} data-gchange="cfg"> Play the clip on this PC when called</label>
           <label class="chk"><input type="checkbox" name="hideTitle" ${st.cfg.hideTitle ? 'checked' : ''} data-gchange="cfg"> Mystery mode: hide the title until I click Reveal</label>
-          <div class="row" style="margin-top:.3rem"><div class="field grow"><span>Clip length (sec, 0 = whole song)</span><input type="number" name="clip" value="${st.cfg.clip}" data-gchange="cfg"></div><div class="field grow"><span>Start at (sec)</span><input type="number" name="start" value="${st.cfg.start}" data-gchange="cfg"></div></div></div>` : ''}
+          <div class="row" style="margin-top:.3rem"><div class="field grow"><span>Clip length (sec, 0 = whole song)</span><input type="number" name="clip" value="${st.cfg.clip}" data-gchange="cfg"></div><div class="field grow"><span>Start at (sec)</span><input type="number" name="start" value="${st.cfg.start}" data-gchange="cfg"></div></div><label class="chk"><input type="checkbox" name="randStart" ${st.cfg.randStart ? 'checked' : ''} data-gchange="cfg"> Start at a random point in each song (ignores &quot;Start at&quot;)</label></div>` : ''}
         ${isTxt(v) ? `<div class="field" style="margin-top:.5rem"><span>${v === 'music' ? 'Songs (one per line: Title - Artist; need 24+)' : 'Words / items (one per line, need 24+; 40+ is better)'}</span><textarea id="bitems" name="bitems" rows="6">${esc(st.cfg.items.join('\n'))}</textarea>
           <div class="row">${v === 'music' ? '' : `<button class="btn sm" data-fn="bingoPreset" data-d='{"k":"xmas"}'>🎄 Christmas</button><button class="btn sm" data-fn="bingoPreset" data-d='{"k":"party"}'>🎉 Party</button><button class="btn sm" data-fn="bingoPreset" data-d='{"k":"work"}'>💼 Buzzwords</button>`}<button class="btn sm ok" data-fn="bingoItems">Save items (${st.cfg.items.length})</button></div></div>` : ''}
         <div class="sect" style="margin:.6rem 0"><h4>Winning patterns (any selected pattern wins)</h4>${patternList(st, ctx)}${designer(st)}</div>
