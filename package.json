@@ -1,0 +1,38 @@
+{
+  "name": "party-game-master",
+  "version": "1.0.0",
+  "description": "Party Game Master - host big-screen party games, players join with phones",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "pkg . --targets node22-win-x64 --output dist/PartyGameMaster.exe"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/baelinc/party_game_master.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/baelinc/party_game_master/issues"
+  },
+  "homepage": "https://github.com/baelinc/party_game_master#readme",
+  "dependencies": {
+    "ws": "^8.23.1"
+  },
+  "bin": "server.js",
+  "pkg": {
+    "assets": [
+      "public/**/*",
+      "games/**/*",
+      "music/README.txt"
+    ],
+    "targets": [
+      "node22-win-x64"
+    ]
+  },
+  "devDependencies": {
+    "@yao-pkg/pkg": "^6.26.3"
+  }
+}

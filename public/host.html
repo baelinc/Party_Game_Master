@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Party Game Master - Host</title><link rel="icon" href="img/logo.svg" type="image/svg+xml"><link rel="alternate icon" href="favicon.ico"><link rel="apple-touch-icon" href="img/apple-touch-icon.png"><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<div id="app">
+  <div id="stage"><div id="stageInner"></div><div id="ribbon"></div><div id="ovl"></div>
+    <button class="btn sm" id="panelBtn" title="Show / hide control panel (F2)">☰ Controls</button>
+  </div>
+  <aside id="panel">
+    <div class="sect" id="pInfo"></div>
+    <div id="pGame"></div>
+    <div class="sect" id="pTools"></div>
+  </aside>
+</div>
+<div id="toast" style="position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000d;border:1px solid #fff4;padding:.7rem 1.1rem;border-radius:99px;z-index:50;display:none;font-weight:700"></div>
+<script src="vendor/qrcode.js"></script>
+<script src="js/common.js"></script>
+<script src="js/games/bingo.js"></script>
+<script src="js/games/trivia.js"></script>
+<script src="js/games/buzzer.js"></script>
+<script src="js/games/poll.js"></script>
+<script src="js/games/wordcloud.js"></script>
+<script src="js/games/guess.js"></script>
+<script src="js/games/raffle.js"></script>
+<script src="js/games/standing.js"></script>
+<script src="js/games/tap.js"></script>
+<script src="js/games/reaction.js"></script>
+<script src="js/games/create.js"></script>
+<script src="js/games/gameshow.js"></script>
+<script src="js/games/announce.js"></script>
+<script src="js/host.js"></script>
+</body></html>
