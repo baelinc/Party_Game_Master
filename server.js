@@ -25,13 +25,14 @@ const { WebSocketServer } = require('ws');
 const registry = require('./games/index.js');
 
 const PUB = path.join(__dirname, 'public');
-const SESSION_FILE = path.join(process.cwd(), 'party-session.json');
+const PUBLIC_URL = (process.env.PUBLIC_URL || '').replace(/\/+$/, ''); // hosted mode: e.g. https://party.abasthan.com
+const SESSION_FILE = path.join(process.env.DATA_DIR || process.cwd(), 'party-session.json');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json', '.mp3': 'audio/mpeg' };
 
 const args = process.argv.slice(2);
 const FRESH = args.includes('--fresh');
-const NO_OPEN = args.includes('--no-open');
+const NO_OPEN = args.includes('--no-open') || !!PUBLIC_URL;
 
 // ---------------------------------------------------------------- room
 const room = {
@@ -43,7 +44,7 @@ const room = {
   overlay: null,           // {type:'lb'} | {type:'msg',text}
   hosts: new Set(),
   wifi: { ssid: '', pass: '', type: 'WPA' },
-  pin: String(crypto.randomInt(1000, 10000)),
+  pin: process.env.HOST_PIN ? String(process.env.HOST_PIN).slice(0, 12) : (process.env.PUBLIC_URL ? String(crypto.randomInt(10000000, 100000000)) : String(crypto.randomInt(1000, 10000))),
   _dirty: false, _timer: null, _metaDirty: true, _saveDirty: false,
   lastHost: '', port: 0,
   touch() { this._dirty = true; if (!this._timer) this._timer = setTimeout(() => { this._timer = null; flush(); }, 90); },
@@ -59,6 +60,7 @@ const room = {
 };
 
 function urls() {
+  if (PUBLIC_URL) return [{ name: 'Public address', url: PUBLIC_URL }];
   const list = [];
   const ifs = os.networkInterfaces();
   for (const name of Object.keys(ifs)) for (const i of ifs[name]) {
@@ -204,7 +206,7 @@ wss.on('connection', (ws, req) => {
   const allow = () => { const n = Date.now(); tokens = Math.min(30, tokens + (n - last) / 1000 * 30); last = n; if (tokens < 1) return false; tokens--; return true; };
 
   if (role === 'host' || role === 'display') {
-    const ok = LOOPBACK.has(req.socket.remoteAddress) || url.searchParams.get('pin') === room.pin;
+    const ok = (!PUBLIC_URL && LOOPBACK.has(req.socket.remoteAddress)) || url.searchParams.get('pin') === room.pin; // hosted: a reverse proxy makes everyone look local, so always require the PIN
     if (!ok) { ws.send(JSON.stringify({ t: 'denied' })); return ws.close(); }
     ws.isDisplay = role === 'display';
     room.hosts.add(ws);
@@ -281,7 +283,8 @@ function listen(port, fallback) {
     console.log('\n==============================================================');
     console.log('   PARTY GAME MASTER is running');
     console.log('==============================================================');
-    console.log('   Host screen (this PC):  http://localhost' + (room.port === 80 ? '' : ':' + room.port) + '/host');
+    if (PUBLIC_URL) console.log('   Host screen:  ' + PUBLIC_URL + '/host?pin=' + room.pin + '   (projector: ' + PUBLIC_URL + '/display)');
+    else console.log('   Host screen (this PC):  http://localhost' + (room.port === 80 ? '' : ':' + room.port) + '/host');
     console.log('   Players join at:');
     if (!us.length) console.log('      (no network found - connect to your Wi-Fi/router or start the Windows Mobile Hotspot)');
     us.forEach(x => console.log('      ' + x.url + '    [' + x.name + ']'));

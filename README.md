@@ -29,3 +29,14 @@ Pick a decade preset (1950s-2020s or mixed). The call list shows song title and 
 - The exe has no embedded icon; use `build/icon.ico` for a desktop shortcut.
 - If the window closes instantly, use `Start Party Game Master (shows errors).bat`; errors are also saved to `party-error.log`.
 - Build from source: `npm install && npm run build`.
+
+## Hosting on the web (e.g. party.abasthan.com)
+Players use a normal web link instead of Wi-Fi, so any number of phones can join over their own data or venue Wi-Fi.
+1. Deploy this repo to a host that keeps a Node app running and allows WebSockets (Render, Railway, Fly.io, or a VPS). A `Dockerfile` is included. Run exactly ONE instance.
+2. Set environment variables:
+   - `PUBLIC_URL` = `https://party.abasthan.com` (your final address, no trailing slash)
+   - `HOST_PIN` = a long secret you choose (otherwise a random 8-digit PIN is printed in the server log)
+   - `DATA_DIR` = a persistent disk folder (optional; keeps the session if the server restarts)
+3. In your DNS, point the subdomain at the host (CNAME to the address the service gives you). The service issues the https certificate.
+4. Host screen: `https://party.abasthan.com/host?pin=YOURPIN`. Projector: `https://party.abasthan.com/display?pin=YOURPIN`. Players just scan the QR code.
+Notes: the host page must be open in your own browser to play Music Bingo audio. Put MP3s in the repo's `music` folder (or a mounted disk) before deploying.
